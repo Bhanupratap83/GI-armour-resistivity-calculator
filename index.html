@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GI Armour Resistivity Calculator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#eef2f7;padding:20px}
+.container{max-width:700px;margin:auto;background:#fff;padding:30px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#003b7a;font-size:1.8rem;margin-bottom:25px}
+label{display:block;margin-top:15px;margin-bottom:8px;font-weight:700}
+input,select{width:100%;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{width:100%;padding:15px;margin-top:25px;border:none;border-radius:10px;background:#0d77c8;color:white;font-size:20px;cursor:pointer}
+.result{display:none;margin-top:25px;padding:20px;border-radius:15px;background:#edf7ed;border-left:5px solid #28a745}
+.value{font-size:18px;line-height:2}
+.footer{text-align:center;margin-top:35px;padding-top:20px;border-top:1px solid #e5e5e5;color:#777;font-size:15px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>GI Armour Resistivity Calculator</h1>
+
+<label>Sample Type</label>
+<select id="sampleType" onchange="changeType()">
+<option value="wire">Round Wire</option>
+<option value="strip">Flat Strip</option>
+</select>
+
+<div id="wireSection">
+<label>Wire Diameter (mm)</label>
+<input type="number" id="diameter">
+</div>
+
+<div id="stripSection" class="hidden">
+<label>Strip Width (mm)</label>
+<input type="number" id="width">
+<label>Strip Thickness (mm)</label>
+<input type="number" id="thickness">
+</div>
+
+<label>Measured Resistance</label>
+<input type="number" id="resistance">
+
+<label>Resistance Unit</label>
+<select id="unit">
+<option value="ohm">Ω (Ohm)</option>
+<option value="mohm">mΩ (Milli Ohm)</option>
+</select>
+
+<label>Temperature (°C)</label>
+<input type="number" id="temp">
+
+<label>Length (m)</label>
+<input type="number" id="length">
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="resultBox">
+<div class="value" id="areaResult"></div>
+<div class="value" id="r20Result"></div>
+<div class="value" id="rhoResult"></div>
+</div>
+
+<div class="footer">
+GI Armour Resistivity Calculator © 2026<br>
+Developed By Er. Rohan Singh
+</div>
+</div>
+
+<script>
+function changeType(){
+let type=document.getElementById("sampleType").value;
+document.getElementById("wireSection").classList.toggle("hidden",type!=="wire");
+document.getElementById("stripSection").classList.toggle("hidden",type!=="strip");
+}
+
+function calculate(){
+let type=document.getElementById("sampleType").value;
+let resistance=parseFloat(document.getElementById("resistance").value);
+let temp=parseFloat(document.getElementById("temp").value);
+let length=parseFloat(document.getElementById("length").value);
+let unit=document.getElementById("unit").value;
+
+if(isNaN(resistance)||isNaN(temp)||isNaN(length)||length<=0){
+alert("Please enter valid values");
+return;
+}
+
+let area=0;
+
+if(type==="wire"){
+let d=parseFloat(document.getElementById("diameter").value);
+if(isNaN(d)){alert("Enter wire diameter");return;}
+area=(Math.PI*d*d)/4;
+}else{
+let w=parseFloat(document.getElementById("width").value);
+let t=parseFloat(document.getElementById("thickness").value);
+if(isNaN(w)||isNaN(t)){alert("Enter width and thickness");return;}
+area=w*t;
+}
+
+if(unit==="mohm"){resistance=resistance/1000;}
+
+let r20=((200/(180+temp))*resistance*1000)/length;
+let resistivity=(r20*area)/10000000;
+
+document.getElementById("areaResult").innerHTML="<b>Area:</b> "+area.toFixed(4)+" mm²";
+document.getElementById("r20Result").innerHTML="<b>Resistance at 20°C:</b> "+r20.toFixed(6)+" Ω/km";
+document.getElementById("rhoResult").innerHTML="<b>GI Armour Resistivity:</b> "+resistivity.toExponential(6)+" Ω·cm";
+document.getElementById("resultBox").style.display="block";
+}
+</script>
+</body>
+</html>
